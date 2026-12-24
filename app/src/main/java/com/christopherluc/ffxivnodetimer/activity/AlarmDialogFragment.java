@@ -4,14 +4,16 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.os.Bundle;
-import android.support.annotation.NonNull;
-import android.support.v7.app.AlertDialog;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
+import androidx.fragment.app.DialogFragment;
 
 import com.christopherluc.ffxivnodetimer.Constants;
 import com.christopherluc.ffxivnodetimer.R;
 import com.christopherluc.ffxivnodetimer.model.NodeItem;
 
-public class AlarmDialogFragment extends android.support.v4.app.DialogFragment {
+public class AlarmDialogFragment extends DialogFragment {
 
     private DialogListener mListener;
 

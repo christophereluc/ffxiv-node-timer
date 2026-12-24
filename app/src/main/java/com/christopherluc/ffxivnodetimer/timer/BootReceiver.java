@@ -41,7 +41,7 @@ public class BootReceiver extends BroadcastReceiver {
                     int id = cursor.getInt(COL_ID);
                     newIntent.putExtra(Constants.NODE_ID, id);
 
-                    PendingIntent pendingIntent = PendingIntent.getService(context, id, newIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+                    PendingIntent pendingIntent = PendingIntent.getService(context, id, newIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                     manager.setExact(AlarmManager.RTC_WAKEUP, alarm, pendingIntent);
                 } while (cursor.moveToNext());
             }

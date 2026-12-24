@@ -10,7 +10,7 @@
             type="com.christopherluc.ffxivnodetimer.model.NodeItem"/>
     </data>
 
-    <android.support.v7.widget.CardView
+    <androidx.cardview.widget.CardView
         xmlns:tools="http://schemas.android.com/tools"
         android:id="@+id/list_row"
         android:layout_width="match_parent"
@@ -62,5 +62,5 @@
 
         </RelativeLayout>
 
-    </android.support.v7.widget.CardView>
+    </androidx.cardview.widget.CardView>
 </layout>

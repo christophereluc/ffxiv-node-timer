@@ -45,7 +45,7 @@ public final class Util {
         calendarCopy.setTimeInMillis(eorzeanTime);
         calendarCopy.setTimeZone(TimeZone.getTimeZone("UTC"));
 
-        calendarCopy.set(Calendar.HOUR_OF_DAY, Integer.valueOf(time.substring(0, 2)));
+        calendarCopy.set(Calendar.HOUR_OF_DAY, Integer.parseInt(time.substring(0, 2)));
         calendarCopy.set(Calendar.MINUTE, 0);
         calendarCopy.set(Calendar.SECOND, 0);
         calendarCopy.set(Calendar.MILLISECOND, 0);

@@ -1,8 +1,9 @@
 package com.christopherluc.ffxivnodetimer.model;
 
-import android.databinding.ObservableBoolean;
 import android.os.Parcel;
 import android.os.Parcelable;
+
+import androidx.databinding.ObservableBoolean;
 
 public class NodeItem implements Parcelable {
     public static final Creator<NodeItem> CREATOR = new Creator<NodeItem>() {

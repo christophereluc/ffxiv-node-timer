@@ -7,8 +7,9 @@ import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
-import android.support.annotation.NonNull;
 import android.widget.RemoteViews;
+
+import androidx.annotation.NonNull;
 
 import com.christopherluc.ffxivnodetimer.R;
 import com.christopherluc.ffxivnodetimer.activity.ItemListActivity;
@@ -27,7 +28,7 @@ public class TimerWidgetProvider extends AppWidgetProvider {
                 setRemoteAdapterV11(context, remoteViews);
 
             Intent startActivityIntent = new Intent(context, ItemListActivity.class);
-            PendingIntent startActivityPendingIntent = PendingIntent.getActivity(context, 0, startActivityIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+            PendingIntent startActivityPendingIntent = PendingIntent.getActivity(context, 0, startActivityIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             remoteViews.setPendingIntentTemplate(R.id.widget_list, startActivityPendingIntent);
 
             // instruct the widget manager to update the widget

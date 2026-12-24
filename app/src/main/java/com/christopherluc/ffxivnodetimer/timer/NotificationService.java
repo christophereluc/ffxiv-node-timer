@@ -7,7 +7,8 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
-import android.support.v4.app.NotificationCompat;
+
+import androidx.core.app.NotificationCompat;
 
 import com.christopherluc.ffxivnodetimer.Constants;
 import com.christopherluc.ffxivnodetimer.R;
@@ -62,12 +63,12 @@ public class NotificationService extends IntentService {
 
     private void displayNotification(NodeItem item) {
         NotificationCompat.Builder mBuilder =
-                new NotificationCompat.Builder(this)
+                new NotificationCompat.Builder(this, "node_timer_channel")
                         .setSmallIcon(R.drawable.ic_alarm_white)
                         .setContentTitle(getString(R.string.title, item.name))
                         .setContentText(getString(R.string.message, item.getFormattedZoneCoord()));
         Intent resultIntent = new Intent(this, ItemListActivity.class);
-        PendingIntent resultPendingIntent = PendingIntent.getActivity(this, (int) System.currentTimeMillis(), resultIntent, 0);
+        PendingIntent resultPendingIntent = PendingIntent.getActivity(this, (int) System.currentTimeMillis(), resultIntent, PendingIntent.FLAG_IMMUTABLE);
         mBuilder.setContentIntent(resultPendingIntent);
         NotificationManager mNotificationManager =
                 (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
@@ -90,7 +91,7 @@ public class NotificationService extends IntentService {
 
         Intent newIntent = new Intent(this, NotificationService.class);
         newIntent.putExtra(Constants.NODE_ID, item.id);
-        PendingIntent pendingIntent = PendingIntent.getService(this, item.id, newIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent pendingIntent = PendingIntent.getService(this, item.id, newIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         long alarm = Util.getNextRealTimeInMillis(item.time);
         alarmManager.setExact(AlarmManager.RTC_WAKEUP, alarm, pendingIntent);

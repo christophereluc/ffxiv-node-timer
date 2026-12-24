@@ -10,23 +10,23 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.Loader;
 import android.database.Cursor;
-import android.databinding.DataBindingUtil;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
-import android.support.v7.app.AlertDialog;
-import android.support.v7.app.AppCompatActivity;
-import android.support.v7.widget.GridLayoutManager;
-import android.support.v7.widget.LinearLayoutManager;
-import android.support.v7.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.databinding.DataBindingUtil;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
 import com.christopherluc.ffxivnodetimer.Constants;
 import com.christopherluc.ffxivnodetimer.R;
-import com.christopherluc.ffxivnodetimer.application.CoreApplication;
 import com.christopherluc.ffxivnodetimer.data.AsyncQueryHandlerWithCallback;
 import com.christopherluc.ffxivnodetimer.data.ProviderContracts;
 import com.christopherluc.ffxivnodetimer.databinding.ActivitySetTimersBinding;
@@ -99,9 +99,6 @@ public class TimerListActivity extends AppCompatActivity implements LoaderManage
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        //Ensure we're not leaking anything
-        ((CoreApplication) getApplication()).getRefWatcher().watch(mTimer);
-
     }
 
     @Override
@@ -130,7 +127,6 @@ public class TimerListActivity extends AppCompatActivity implements LoaderManage
     private void configureRecyclerView() {
         mAdapter = new TimerViewAdapter();
         GridLayoutManager gridLayoutManager = new GridLayoutManager(this, getResources().getInteger(R.integer.grid_items), LinearLayoutManager.VERTICAL, false);
-        gridLayoutManager.setAutoMeasureEnabled(true);
         mBinding.recyclerview.setLayoutManager(gridLayoutManager);
         mBinding.recyclerview.setAdapter(mAdapter);
         mBinding.recyclerview.setNestedScrollingEnabled(false);
@@ -138,14 +134,11 @@ public class TimerListActivity extends AppCompatActivity implements LoaderManage
 
     //Configures Ads
     private void configureAd() {
-        AdView adView = (AdView) findViewById(R.id.adView);
+        AdView adView = findViewById(R.id.adView);
         if (adView != null) {
-            MobileAds.initialize(getApplicationContext(), getString(R.string.banner_ad_unit_id));
+            MobileAds.initialize(getApplicationContext());
 
-            AdRequest adRequest = new AdRequest.Builder()
-                    .addTestDevice(AdRequest.DEVICE_ID_EMULATOR)        // All emulators
-                    .addTestDevice("SomeString")  // An example device ID
-                    .build();
+            AdRequest adRequest = new AdRequest.Builder().build();
             adView.loadAd(adRequest);
         }
     }
@@ -299,7 +292,7 @@ public class TimerListActivity extends AppCompatActivity implements LoaderManage
                 Intent newIntent = new Intent(TimerListActivity.this, NotificationService.class);
                 newIntent.putExtra(Constants.NODE_ID, id);
 
-                PendingIntent pendingIntent = PendingIntent.getBroadcast(TimerListActivity.this, id, newIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+                PendingIntent pendingIntent = PendingIntent.getBroadcast(TimerListActivity.this, id, newIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                 alarmManager.cancel(pendingIntent);
             }
         }
