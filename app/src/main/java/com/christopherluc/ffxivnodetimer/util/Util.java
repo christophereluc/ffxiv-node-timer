@@ -1,10 +1,20 @@
 package com.christopherluc.ffxivnodetimer.util;
 
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.os.Build;
+
+import androidx.recyclerview.widget.DiffUtil;
+
+import com.christopherluc.ffxivnodetimer.model.NodeItem;
+
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.TimeZone;
 
 public final class Util {
@@ -58,14 +68,63 @@ public final class Util {
     }
 
     public static String convert24HourToAmPm(String input) {
-        Date date = null;
         try {
-            date = simpleDateFormat.parse(input);
+            Date date = simpleDateFormat.parse(input);
+            if (date == null) {
+                return input;
+            }
+            return new SimpleDateFormat("hh:mm aa", Locale.US).format(date);
         } catch (ParseException e) {
             //Failed parsing so just return input
             return input;
         }
+    }
 
-        return new SimpleDateFormat("hh:mm aa").format(date);
+    public static DiffUtil.DiffResult calculateNodeDiff(
+            final List<NodeItem> oldList,
+            final List<NodeItem> newList) {
+        return DiffUtil.calculateDiff(new DiffUtil.Callback() {
+            @Override
+            public int getOldListSize() {
+                return oldList.size();
+            }
+
+            @Override
+            public int getNewListSize() {
+                return newList.size();
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                return oldList.get(oldItemPosition).id == newList.get(newItemPosition).id;
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+                NodeItem oldItem = oldList.get(oldItemPosition);
+                NodeItem newItem = newList.get(newItemPosition);
+                return oldItem.slot == newItem.slot
+                        && oldItem.timerEnabled.get() == newItem.timerEnabled.get()
+                        && Objects.equals(oldItem.time, newItem.time)
+                        && Objects.equals(oldItem.name, newItem.name)
+                        && Objects.equals(oldItem.zone, newItem.zone)
+                        && Objects.equals(oldItem.coord, newItem.coord);
+            }
+        });
+    }
+
+    public static void scheduleAlarm(AlarmManager alarmManager, long triggerAtMillis, PendingIntent pendingIntent) {
+        if (alarmManager == null) {
+            return;
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()) {
+            try {
+                alarmManager.setExact(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent);
+                return;
+            } catch (SecurityException ignored) {
+                // Fall back to an inexact alarm if exact alarm permission is not available.
+            }
+        }
+        alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent);
     }
 }

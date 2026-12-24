@@ -1,22 +1,15 @@
 <resources>
     <string name="app_name">FFXIV Node Timer</string>
-    <string name="action_settings">Settings</string>
     <string name="banner_ad_unit_id">ca-app-pub-3940256099942544/6300978111</string>
     <string name="current_time">Current Time:</string>
-    <string name="dialog_set_alarm">Set an alarm for this item?</string>
     <string name="set_alarm">OK</string>
     <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>
-    <string name="alarm_hint">minutes</string>
     <string name="cd_enabled_icon">Enabled Icon</string>
     <string name="alarm_message">Enable timer for %s?</string>
-    <string name="dialog_body">How many minutes early should you get notified?</string>
     <string name="slot">Item slot #%s</string>
-    <string name="offset">Timer Offset: %s</string>
     <string name="timer_activity_title">Set Timers</string>
     <string name="no_timers">No timers found!</string>
-    <string name="minutes">Minutes</string>
-    <string name="minutes_error">Cannot be negative!</string>
     <string name="delete_item">Are you sure you want to delete timer for %s?</string>
     <string name="caution">Caution!</string>
     <string name="title">%s has appeared!</string>

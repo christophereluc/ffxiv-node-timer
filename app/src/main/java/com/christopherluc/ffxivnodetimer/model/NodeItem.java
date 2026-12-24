@@ -3,10 +3,12 @@ package com.christopherluc.ffxivnodetimer.model;
 import android.os.Parcel;
 import android.os.Parcelable;
 
+import androidx.annotation.NonNull;
+import androidx.core.os.ParcelCompat;
 import androidx.databinding.ObservableBoolean;
 
 public class NodeItem implements Parcelable {
-    public static final Creator<NodeItem> CREATOR = new Creator<NodeItem>() {
+    public static final Creator<NodeItem> CREATOR = new Creator<>() {
         @Override
         public NodeItem createFromParcel(Parcel in) {
             return new NodeItem(in);
@@ -56,7 +58,12 @@ public class NodeItem implements Parcelable {
         slot = in.readInt();
         zone = in.readString();
         coord = in.readString();
-        timerEnabled = in.readParcelable(ObservableBoolean.class.getClassLoader());
+        ObservableBoolean enabled = ParcelCompat.readParcelable(
+                in,
+                ObservableBoolean.class.getClassLoader(),
+                ObservableBoolean.class
+        );
+        timerEnabled = enabled != null ? enabled : new ObservableBoolean(false);
     }
 
     public String getFormattedZoneCoord() {
@@ -69,7 +76,7 @@ public class NodeItem implements Parcelable {
     }
 
     @Override
-    public void writeToParcel(Parcel parcel, int i) {
+    public void writeToParcel(@NonNull Parcel parcel, int i) {
         parcel.writeInt(id);
         parcel.writeString(time);
         parcel.writeString(name);

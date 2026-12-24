@@ -1,24 +1,30 @@
 package com.christopherluc.ffxivnodetimer.activity;
 
 import android.app.AlarmManager;
-import android.app.LoaderManager;
 import android.app.PendingIntent;
 import android.content.ContentValues;
 import android.content.Context;
-import android.content.CursorLoader;
 import android.content.Intent;
-import android.content.Loader;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.DialogFragment;
+import androidx.loader.app.LoaderManager;
+import androidx.loader.content.CursorLoader;
+import androidx.loader.content.Loader;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -39,6 +45,9 @@ import com.google.firebase.analytics.FirebaseAnalytics;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
 import java.util.TimeZone;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -54,16 +63,17 @@ public class ItemListActivity extends AppCompatActivity implements AsyncQueryHan
     static final int COL_COORD = 5;
     static final int COL_ENABLED = 6;
 
-    private static final String[] ITEM_COLUMS = {
-            ProviderContracts.ItemEntry.TABLE_NAME + "." + ProviderContracts.ItemEntry._ID,
-            ProviderContracts.ItemEntry.COLUMN_TIME,
-            ProviderContracts.ItemEntry.COLUMN_NAME,
-            ProviderContracts.ItemEntry.COLUMN_SLOT,
-            ProviderContracts.ItemEntry.COLUMN_ZONE,
-            ProviderContracts.ItemEntry.COLUMN_COORDINATES,
-            ProviderContracts.ItemEntry.COLUMN_TIMER_ENABLED
+    private static final String[] ITEM_COLUMNS = {
+        ProviderContracts.ItemEntry.TABLE_NAME + "." + ProviderContracts.ItemEntry._ID,
+        ProviderContracts.ItemEntry.COLUMN_TIME,
+        ProviderContracts.ItemEntry.COLUMN_NAME,
+        ProviderContracts.ItemEntry.COLUMN_SLOT,
+        ProviderContracts.ItemEntry.COLUMN_ZONE,
+        ProviderContracts.ItemEntry.COLUMN_COORDINATES,
+        ProviderContracts.ItemEntry.COLUMN_TIMER_ENABLED
     };
-    private final Handler mHandler = new Handler();
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
+    private ActivityResultLauncher<Intent> mTimerListLauncher;
     //Firebase Analytics object
     private FirebaseAnalytics mFirebaseAnalytics;
     //Data binding binder
@@ -91,7 +101,16 @@ public class ItemListActivity extends AppCompatActivity implements AsyncQueryHan
         configureUi();
         setSupportActionBar(mBinding.toolbar);
 
-        getLoaderManager().initLoader(0, null, this);
+        mTimerListLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == Constants.RESULT_DELETED) {
+                    LoaderManager.getInstance(this).restartLoader(0, null, this);
+                }
+            }
+        );
+
+        LoaderManager.getInstance(this).initLoader(0, null, this);
     }
 
     @Override
@@ -111,7 +130,7 @@ public class ItemListActivity extends AppCompatActivity implements AsyncQueryHan
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        getLoaderManager().destroyLoader(0);
+        LoaderManager.getInstance(this).destroyLoader(0);
     }
 
     /**
@@ -145,7 +164,7 @@ public class ItemListActivity extends AppCompatActivity implements AsyncQueryHan
     //Configures Eorzean Timer text view
     //Should only run onstart through onstop (we don't need to update the ui when its stopped)
     private void configureTimer() {
-        simpleDateFormat = new SimpleDateFormat("hh:mm aa");
+        simpleDateFormat = new SimpleDateFormat("hh:mm aa", Locale.US);
         simpleDateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
         mTimer = new Timer();
         mTimer.schedule(new TimerTask() {
@@ -161,16 +180,8 @@ public class ItemListActivity extends AppCompatActivity implements AsyncQueryHan
         mHandler.post(updateTextRunnable);
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (resultCode == Constants.RESULT_DELETED) {
-            getLoaderManager().restartLoader(0, null, this);
-        }
-        super.onActivityResult(requestCode, resultCode, data);
-    }
-
     public void onFabClicked(View v) {
-        startActivityForResult(new Intent(this, TimerListActivity.class), 0);
+        mTimerListLauncher.launch(new Intent(this, TimerListActivity.class));
     }
 
     @Override
@@ -201,8 +212,12 @@ public class ItemListActivity extends AppCompatActivity implements AsyncQueryHan
         newIntent.putExtra(Constants.NODE_ID, id);
         PendingIntent pendingIntent = PendingIntent.getService(this, id, newIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        long alarm = Util.getNextRealTimeInMillis(mAdapter.getItemById(id).time);
-        alarmManager.setExact(AlarmManager.RTC_WAKEUP, alarm, pendingIntent);
+        NodeItem item = mAdapter.getItemById(id);
+        if (item == null) {
+            return;
+        }
+        long alarm = Util.getNextRealTimeInMillis(item.time);
+        Util.scheduleAlarm(alarmManager, alarm, pendingIntent);
 
         Uri uri = ProviderContracts.ItemEntry.CONTENT_URI;
         ContentValues values = new ContentValues();
@@ -218,7 +233,9 @@ public class ItemListActivity extends AppCompatActivity implements AsyncQueryHan
         newIntent.putExtra(Constants.NODE_ID, id);
 
         PendingIntent pendingIntent = PendingIntent.getService(this, id, newIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        alarmManager.cancel(pendingIntent);
+        if (alarmManager != null) {
+            alarmManager.cancel(pendingIntent);
+        }
 
         Uri uri = ProviderContracts.ItemEntry.CONTENT_URI;
         ContentValues values = new ContentValues();
@@ -226,48 +243,50 @@ public class ItemListActivity extends AppCompatActivity implements AsyncQueryHan
         new AsyncQueryHandlerWithCallback(getContentResolver(), this).startUpdate(0, null, uri, values, ProviderContracts.ItemEntry._ID + " = ?", new String[]{String.valueOf(id)});
     }
 
+    @NonNull
     @Override
-    public Loader<Cursor> onCreateLoader(int i, Bundle bundle) {
+    public Loader<Cursor> onCreateLoader(int i, @Nullable Bundle bundle) {
         return new CursorLoader(this,
-                ProviderContracts.ItemEntry.CONTENT_URI,
-                ITEM_COLUMS,
-                null,
-                null,
-                ProviderContracts.ItemEntry.COLUMN_TIME + " ASC");
+            ProviderContracts.ItemEntry.CONTENT_URI,
+            ITEM_COLUMNS,
+            null,
+            null,
+            ProviderContracts.ItemEntry.COLUMN_TIME + " ASC");
     }
 
     @Override
-    public void onLoadFinished(Loader loader, Cursor cursor) {
+    public void onLoadFinished(@NonNull Loader<Cursor> loader, Cursor cursor) {
         mAdapter.setData(cursor);
     }
 
     @Override
-    public void onLoaderReset(Loader loader) {
+    public void onLoaderReset(@NonNull Loader<Cursor> loader) {
         mAdapter.setData(null);
     }
 
 
     protected class RecyclerViewAdapter extends RecyclerView.Adapter<RecyclerViewAdapter.ViewHolder> {
 
-        private ArrayList<NodeItem> mData;
+        private List<NodeItem> mData = Collections.emptyList();
 
+        @NonNull
         @Override
-        public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+        public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.card_node_item, parent, false));
         }
 
         @Override
-        public void onBindViewHolder(ViewHolder holder, int position) {
+        public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             NodeItem item = mData.get(position);
-            holder.cardItemBinding.setItem(item);
+            if (holder.cardItemBinding != null) {
+                holder.cardItemBinding.setItem(item);
+            }
         }
 
         public NodeItem getItemById(int id) {
-            if (mData != null) {
-                for (NodeItem item : mData) {
-                    if (item.id == id) {
-                        return item;
-                    }
+            for (NodeItem item : mData) {
+                if (item.id == id) {
+                    return item;
                 }
             }
             return null;
@@ -275,28 +294,29 @@ public class ItemListActivity extends AppCompatActivity implements AsyncQueryHan
 
         @Override
         public int getItemCount() {
-            return mData != null ? mData.size() : 0;
+            return mData.size();
         }
 
         public void setData(Cursor cursor) {
-            mData = new ArrayList<>();
-            if (cursor != null) {
-                cursor.moveToFirst();
+            List<NodeItem> newData = new ArrayList<>();
+            if (cursor != null && cursor.moveToFirst()) {
                 do {
-                    mData.add(getNodeFromCursor(cursor));
+                    newData.add(getNodeFromCursor(cursor));
                 } while (cursor.moveToNext());
             }
-            notifyDataSetChanged();
+            DiffUtil.DiffResult diffResult = Util.calculateNodeDiff(mData, newData);
+            mData = newData;
+            diffResult.dispatchUpdatesTo(this);
         }
 
         private NodeItem getNodeFromCursor(Cursor data) {
             return new NodeItem(data.getInt(COL_ID),
-                    data.getString(COL_TIME),
-                    data.getString(COL_NAME),
-                    data.getInt(COL_SLOT),
-                    data.getString(COL_ZONE),
-                    data.getString(COL_COORD),
-                    data.getInt(COL_ENABLED) == 1);
+                data.getString(COL_TIME),
+                data.getString(COL_NAME),
+                data.getInt(COL_SLOT),
+                data.getString(COL_ZONE),
+                data.getString(COL_COORD),
+                data.getInt(COL_ENABLED) == 1);
         }
 
         protected class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
@@ -311,8 +331,12 @@ public class ItemListActivity extends AppCompatActivity implements AsyncQueryHan
 
             @Override
             public void onClick(View view) {
+                int position = getBindingAdapterPosition();
+                if (position == RecyclerView.NO_POSITION) {
+                    return;
+                }
                 DialogFragment newFragment = new AlarmDialogFragment();
-                NodeItem currentNode = mData.get(getAdapterPosition());
+                NodeItem currentNode = mData.get(position);
                 Bundle bundle = new Bundle();
                 bundle.putParcelable(Constants.NODE, currentNode);
                 newFragment.setArguments(bundle);

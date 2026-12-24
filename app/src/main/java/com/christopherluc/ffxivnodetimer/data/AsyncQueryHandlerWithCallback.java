@@ -9,7 +9,7 @@ import java.lang.ref.WeakReference;
 
 public class AsyncQueryHandlerWithCallback extends AsyncQueryHandler {
 
-    private WeakReference<QueryCallback> mCallback;
+    private final WeakReference<QueryCallback> mCallback;
 
     public AsyncQueryHandlerWithCallback(ContentResolver cr, QueryCallback callback) {
         super(cr);
@@ -19,7 +19,7 @@ public class AsyncQueryHandlerWithCallback extends AsyncQueryHandler {
     @Override
     protected void onDeleteComplete(int token, Object cookie, int result) {
         super.onDeleteComplete(token, cookie, result);
-        QueryCallback callback = mCallback != null ? mCallback.get() : null;
+        QueryCallback callback = mCallback.get();
         if (callback != null) {
             callback.onDeleteComplete(result > 0);
         }
@@ -28,7 +28,7 @@ public class AsyncQueryHandlerWithCallback extends AsyncQueryHandler {
     @Override
     protected void onQueryComplete(int token, Object cookie, Cursor cursor) {
         super.onQueryComplete(token, cookie, cursor);
-        QueryCallback callback = mCallback != null ? mCallback.get() : null;
+        QueryCallback callback = mCallback.get();
         if (callback != null) {
             callback.onQueryComplete(cursor);
         }
@@ -37,7 +37,7 @@ public class AsyncQueryHandlerWithCallback extends AsyncQueryHandler {
     @Override
     protected void onInsertComplete(int token, Object cookie, Uri uri) {
         super.onInsertComplete(token, cookie, uri);
-        QueryCallback callback = mCallback != null ? mCallback.get() : null;
+        QueryCallback callback = mCallback.get();
         if (callback != null) {
             callback.onInsertComplete(uri != null);
         }
@@ -46,7 +46,7 @@ public class AsyncQueryHandlerWithCallback extends AsyncQueryHandler {
     @Override
     protected void onUpdateComplete(int token, Object cookie, int result) {
         super.onUpdateComplete(token, cookie, result);
-        QueryCallback callback = mCallback != null ? mCallback.get() : null;
+        QueryCallback callback = mCallback.get();
         if (callback != null) {
             callback.onUpdateComplete(token);
         }

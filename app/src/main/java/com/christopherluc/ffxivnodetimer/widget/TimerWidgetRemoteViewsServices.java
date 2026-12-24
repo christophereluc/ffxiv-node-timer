@@ -19,7 +19,7 @@ public class TimerWidgetRemoteViewsServices extends RemoteViewsService {
     static final int COL_ZONE = 3;
     static final int COL_COORD = 4;
 
-    private static final String[] ITEM_COLUMS = {
+    private static final String[] ITEM_COLUMNS = {
             ProviderContracts.ItemEntry.TABLE_NAME + "." + ProviderContracts.ItemEntry._ID,
             ProviderContracts.ItemEntry.COLUMN_TIME,
             ProviderContracts.ItemEntry.COLUMN_NAME,
@@ -45,7 +45,7 @@ public class TimerWidgetRemoteViewsServices extends RemoteViewsService {
                     mCursor.close();
                 long identityToken = Binder.clearCallingIdentity();
                 mCursor = getContentResolver().query(ProviderContracts.ItemEntry.CONTENT_URI,
-                        ITEM_COLUMS,
+                        ITEM_COLUMNS,
                         ProviderContracts.ItemEntry.COLUMN_TIMER_ENABLED + " = ?",
                         new String[]{"1"},
                         null);
@@ -88,7 +88,9 @@ public class TimerWidgetRemoteViewsServices extends RemoteViewsService {
 
             @Override
             public long getItemId(int position) {
-                return position;
+                return mCursor != null && mCursor.moveToPosition(position)
+                        ? mCursor.getLong(COL_ID)
+                        : position;
             }
 
             @Override

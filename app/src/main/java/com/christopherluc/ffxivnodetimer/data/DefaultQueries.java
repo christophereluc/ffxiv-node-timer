@@ -4,7 +4,7 @@ import com.christopherluc.ffxivnodetimer.model.NodeItem;
 
 public final class DefaultQueries {
 
-    protected static NodeItem[] MINER_ITEMS = {
+    static final NodeItem[] MINER_ITEMS = {
             new NodeItem(0, "01:00", "Smithsonite Ore", 2, "The Sea of Clouds", "(x38,y15)"),
             new NodeItem(1, "01:00", "Meteorite", 3, "The Sea of Clouds", "(x38,y15)"),
             new NodeItem(2, "02:00", "Yellow Quartz", 4, "The Churning Mists", "(x33,y22)"),

@@ -2,11 +2,11 @@ package com.christopherluc.ffxivnodetimer.activity;
 
 import android.app.Dialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.os.BundleCompat;
 import androidx.fragment.app.DialogFragment;
 
 import com.christopherluc.ffxivnodetimer.Constants;
@@ -18,7 +18,7 @@ public class AlarmDialogFragment extends DialogFragment {
     private DialogListener mListener;
 
     @Override
-    public void onAttach(Context context) {
+    public void onAttach(@NonNull Context context) {
         super.onAttach(context);
         try {
             mListener = (DialogListener) context;
@@ -32,42 +32,32 @@ public class AlarmDialogFragment extends DialogFragment {
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         // Use the Builder class for convenient dialog construction
-        AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
 
         //Get arguments if there are any
         Bundle bundle = getArguments();
-        final NodeItem node = bundle.getParcelable(Constants.NODE);
+        final NodeItem node = bundle != null
+                ? BundleCompat.getParcelable(bundle, Constants.NODE, NodeItem.class)
+                : null;
 
         if (node != null) {
             if (node.timerEnabled.get()) {
                 builder.setMessage(getString(R.string.delete_item, node.name))
-                        .setPositiveButton(R.string.delete, new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialogInterface, int i) {
-                                if (mListener != null) {
-                                    mListener.onRemoveTimerClicked(node.id);
-                                }
+                        .setPositiveButton(R.string.delete, (dialogInterface, i) -> {
+                            if (mListener != null) {
+                                mListener.onRemoveTimerClicked(node.id);
                             }
                         })
-                        .setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
-                            public void onClick(DialogInterface dialog, int id) {
-                                AlarmDialogFragment.this.getDialog().cancel();
-                            }
-                        });
+                        .setNegativeButton(R.string.cancel, (dialog, id) -> dialog.cancel());
             } else {
                 builder.setMessage(getString(R.string.alarm_message, node.name))
-                        .setPositiveButton(R.string.set_alarm, new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialogInterface, int i) {
+                        .setPositiveButton(R.string.set_alarm, (dialogInterface, i) -> {
+                            if (mListener != null) {
                                 mListener.onInsertClicked(node.id);
-                                dismiss();
                             }
+                            dismiss();
                         })
-                        .setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
-                            public void onClick(DialogInterface dialog, int id) {
-                                AlarmDialogFragment.this.getDialog().cancel();
-                            }
-                        });
+                        .setNegativeButton(R.string.cancel, (dialog, id) -> dialog.cancel());
             }
 
         }

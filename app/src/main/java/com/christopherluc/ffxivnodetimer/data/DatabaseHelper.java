@@ -34,11 +34,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     private void insertRows(SQLiteDatabase database) {
-        if (database == null) {
-            database = getWritableDatabase();
-        }
+        SQLiteDatabase db = database != null ? database : getWritableDatabase();
 
-        database.beginTransaction();
+        db.beginTransaction();
         for (NodeItem miner : DefaultQueries.MINER_ITEMS) {
             ContentValues value = new ContentValues();
             value.put(ProviderContracts.ItemEntry._ID, miner.id);
@@ -47,11 +45,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             value.put(ProviderContracts.ItemEntry.COLUMN_TIME, miner.time);
             value.put(ProviderContracts.ItemEntry.COLUMN_SLOT, miner.slot);
             value.put(ProviderContracts.ItemEntry.COLUMN_COORDINATES, miner.coord);
-            database.insert(ProviderContracts.ItemEntry.TABLE_NAME, null, value);
+            db.insert(ProviderContracts.ItemEntry.TABLE_NAME, null, value);
         }
 
-        database.setTransactionSuccessful();
-        database.endTransaction();
+        db.setTransactionSuccessful();
+        db.endTransaction();
     }
 
     @Override

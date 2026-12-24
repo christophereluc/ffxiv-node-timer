@@ -1,6 +1,5 @@
 package com.christopherluc.ffxivnodetimer.data;
 
-import android.annotation.TargetApi;
 import android.content.ContentProvider;
 import android.content.ContentValues;
 import android.content.Context;
@@ -39,32 +38,28 @@ public class DataProvider extends ContentProvider {
         // Use the Uri Matcher to determine what kind of URI this is.
         final int match = sUriMatcher.match(uri);
 
-        switch (match) {
-            case ITEM:
-                return ProviderContracts.ItemEntry.CONTENT_TYPE;
-            default:
-                throw new UnsupportedOperationException("Unknown uri: " + uri);
+        if (match == ITEM) {
+            return ProviderContracts.ItemEntry.CONTENT_TYPE;
         }
+        throw new UnsupportedOperationException("Unknown uri: " + uri);
     }
 
     @Override
     public Cursor query(@NonNull Uri uri, String[] projection, String selection, String[] selectionArgs,
                         String sortOrder) {
         Cursor retCursor;
-        switch (sUriMatcher.match(uri)) {
-            case ITEM:
-                retCursor = mOpenHelper.getReadableDatabase().query(
-                        ProviderContracts.ItemEntry.TABLE_NAME,
-                        projection,
-                        selection,
-                        selectionArgs,
-                        null,
-                        null,
-                        sortOrder
-                );
-                break;
-            default:
-                throw new UnsupportedOperationException("Unknown uri: " + uri);
+        if (sUriMatcher.match(uri) == ITEM) {
+            retCursor = mOpenHelper.getReadableDatabase().query(
+                    ProviderContracts.ItemEntry.TABLE_NAME,
+                    projection,
+                    selection,
+                    selectionArgs,
+                    null,
+                    null,
+                    sortOrder
+            );
+        } else {
+            throw new UnsupportedOperationException("Unknown uri: " + uri);
         }
         Context context = getContext();
         if (context == null) {
@@ -93,13 +88,11 @@ public class DataProvider extends ContentProvider {
         final int match = sUriMatcher.match(uri);
         int rowsUpdated;
 
-        switch (match) {
-            case ITEM:
-                rowsUpdated = db.update(ProviderContracts.ItemEntry.TABLE_NAME, values, selection,
-                        selectionArgs);
-                break;
-            default:
-                throw new UnsupportedOperationException("Unknown uri: " + uri);
+        if (match == ITEM) {
+            rowsUpdated = db.update(ProviderContracts.ItemEntry.TABLE_NAME, values, selection,
+                    selectionArgs);
+        } else {
+            throw new UnsupportedOperationException("Unknown uri: " + uri);
         }
         if (rowsUpdated != 0) {
             Context context = getContext();

@@ -16,7 +16,7 @@ android {
         applicationId = "com.christopherluc.ffxivnodetimer"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
+        versionCode = 2
         versionName = "2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -135,7 +135,14 @@ dependencies {
     implementation("androidx.cardview:cardview:1.0.0")
     implementation("com.google.android.gms:play-services-ads:25.6.0")
     implementation("com.google.firebase:firebase-analytics:24.0.0")
+    implementation("androidx.loader:loader:1.2.0")
     debugImplementation("com.squareup.leakcanary:leakcanary-android:2.14")
+
+    constraints {
+        implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1") {
+            because("Align transitive lifecycle lint checks with AGP 9 Lint API 16")
+        }
+    }
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
@@ -143,5 +150,5 @@ dependencies {
 }
 
 if (file("google-services.json").exists()) {
-    apply(plugin = "com.google.gms.google-services")
+    pluginManager.apply("com.google.gms.google-services")
 }

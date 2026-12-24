@@ -11,15 +11,17 @@ import com.christopherluc.ffxivnodetimer.Constants;
 import com.christopherluc.ffxivnodetimer.data.ProviderContracts;
 import com.christopherluc.ffxivnodetimer.util.Util;
 
+import java.util.Objects;
+
 public class BootReceiver extends BroadcastReceiver {
 
     //Database items
     static final int COL_ID = 0;
     static final int COL_TIME = 1;
 
-    private static final String[] ITEM_COLUMS = {
-            ProviderContracts.ItemEntry.TABLE_NAME + "." + ProviderContracts.ItemEntry._ID,
-            ProviderContracts.ItemEntry.COLUMN_TIME,
+    private static final String[] ITEM_COLUMNS = {
+        ProviderContracts.ItemEntry.TABLE_NAME + "." + ProviderContracts.ItemEntry._ID,
+        ProviderContracts.ItemEntry.COLUMN_TIME,
     };
 
     public BootReceiver() {
@@ -27,9 +29,9 @@ public class BootReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        if (intent.getAction().equals("android.intent.action.BOOT_COMPLETED")) {
+        if (Objects.equals(intent.getAction(), Intent.ACTION_BOOT_COMPLETED)) {
             // Set the alarm here.
-            Cursor cursor = context.getContentResolver().query(ProviderContracts.ItemEntry.CONTENT_URI, ITEM_COLUMS, ProviderContracts.ItemEntry.COLUMN_TIMER_ENABLED + " = ?", new String[]{"1"}, null);
+            Cursor cursor = context.getContentResolver().query(ProviderContracts.ItemEntry.CONTENT_URI, ITEM_COLUMNS, ProviderContracts.ItemEntry.COLUMN_TIMER_ENABLED + " = ?", new String[]{"1"}, null);
             if (cursor != null && cursor.getCount() > 0) {
                 AlarmManager manager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
 
@@ -42,7 +44,7 @@ public class BootReceiver extends BroadcastReceiver {
                     newIntent.putExtra(Constants.NODE_ID, id);
 
                     PendingIntent pendingIntent = PendingIntent.getService(context, id, newIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                    manager.setExact(AlarmManager.RTC_WAKEUP, alarm, pendingIntent);
+                    Util.scheduleAlarm(manager, alarm, pendingIntent);
                 } while (cursor.moveToNext());
             }
             if (cursor != null) {
