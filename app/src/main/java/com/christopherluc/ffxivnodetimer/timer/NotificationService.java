@@ -19,7 +19,7 @@ import androidx.core.content.ContextCompat;
 
 import com.christopherluc.ffxivnodetimer.Constants;
 import com.christopherluc.ffxivnodetimer.R;
-import com.christopherluc.ffxivnodetimer.activity.ItemListActivity;
+import com.christopherluc.ffxivnodetimer.ui.ItemListActivity;
 import com.christopherluc.ffxivnodetimer.data.ProviderContracts;
 import com.christopherluc.ffxivnodetimer.model.NodeItem;
 import com.christopherluc.ffxivnodetimer.util.Util;

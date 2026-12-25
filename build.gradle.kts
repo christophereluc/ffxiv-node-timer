@@ -4,6 +4,7 @@ import org.jlleitschuh.gradle.ktlint.reporter.ReporterType
 plugins {
   id("com.android.application") version "9.5.3" apply false
   id("com.google.gms.google-services") version "4.6.0" apply false
+  id("org.jetbrains.kotlin.jvm") version "2.4.10" apply false
   id("org.jlleitschuh.gradle.ktlint") version "15.0.1"
   id("com.ncorti.ktfmt.gradle") version "0.29.0"
 }
@@ -33,7 +34,7 @@ ktlint {
 }
 
 subprojects {
-  apply("com.ncorti.ktfmt.gradle")
+  apply(plugin = "com.ncorti.ktfmt.gradle")
 
   ktfmt {
     googleStyle()

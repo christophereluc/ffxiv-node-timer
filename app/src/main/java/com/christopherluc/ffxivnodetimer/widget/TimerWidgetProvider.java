@@ -10,7 +10,7 @@ import android.widget.RemoteViews;
 import androidx.annotation.NonNull;
 
 import com.christopherluc.ffxivnodetimer.R;
-import com.christopherluc.ffxivnodetimer.activity.ItemListActivity;
+import com.christopherluc.ffxivnodetimer.ui.ItemListActivity;
 
 public class TimerWidgetProvider extends AppWidgetProvider {
 

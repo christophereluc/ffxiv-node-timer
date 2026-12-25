@@ -17,7 +17,7 @@
         android:theme="@style/BaseTheme">
 
         <activity
-            android:name=".activity.ItemListActivity"
+            android:name=".ui.ItemListActivity"
             android:exported="true"
             android:theme="@style/AppTheme">
             <intent-filter>
@@ -27,10 +27,10 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".activity.TimerListActivity"
+            android:name=".ui.TimerListActivity"
             android:exported="false"
             android:label="@string/timer_activity_title"
-            android:parentActivityName=".activity.ItemListActivity"
+            android:parentActivityName=".ui.ItemListActivity"
             android:theme="@style/AppTheme">
         </activity>
 
